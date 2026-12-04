@@ -1,0 +1,171 @@
+/* ==========================================================================
+   New Primagama Taman Yasmin - Powered by Zenius
+   Custom Stylesheet (style.css)
+   ========================================================================== */
+
+:root {
+  --primary-purple: #7016B2;
+  --primary-indigo: #4338CA;
+  --primary-navy: #232E7A;
+  --accent-yellow: #FACC15;
+  --text-dark: #1E293B;
+  --text-muted: #64748B;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #F8FAFC;
+  color: var(--text-dark);
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Continuous Ambient Light Background Layer */
+.page-canvas {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.ambient-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(120px);
+  opacity: 0.22;
+}
+
+.orb-1 {
+  top: -80px;
+  left: -120px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, #7016B2 0%, transparent 70%);
+}
+
+.orb-2 {
+  top: 520px;
+  right: -140px;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, #4338CA 0%, transparent 70%);
+}
+
+.orb-3 {
+  top: 1350px;
+  left: -100px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #7016B2 0%, transparent 70%);
+}
+
+.orb-4 {
+  top: 2150px;
+  right: -120px;
+  width: 540px;
+  height: 540px;
+  background: radial-gradient(circle, #263B9A 0%, transparent 70%);
+}
+
+.orb-5 {
+  top: 2950px;
+  left: 10%;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, #7016B2 0%, transparent 70%);
+}
+
+/* Content Layering above Ambient Layer */
+main, section, header {
+  position: relative;
+  z-index: 10;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 30px -5px rgba(35, 46, 122, 0.06);
+}
+
+/* Scroll Reveal Animations */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Active Scroll-Spy Navigation */
+.nav-link {
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+.nav-link.active {
+  color: var(--primary-purple);
+  font-weight: 700;
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  background-color: var(--primary-purple);
+  border-radius: 9999px;
+}
+
+/* Program Tab Transitions */
+.program-tab-btn {
+  transition: all 0.25s ease;
+}
+
+.program-tab-btn.active {
+  background: linear-gradient(135deg, #7016B2 0%, #232E7A 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -4px rgba(112, 22, 178, 0.35);
+}
+
+/* Achievement / Prestasi Carousel */
+.prestasi-slide {
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.prestasi-dot {
+  transition: all 0.3s ease;
+}
+
+.prestasi-dot.active {
+  width: 28px;
+  background-color: var(--primary-purple);
+}
+
+/* Footer Stability */
+footer {
+  position: relative;
+  z-index: 20;
+  background-color: #232E7A;
+  color: #FFFFFF;
+}

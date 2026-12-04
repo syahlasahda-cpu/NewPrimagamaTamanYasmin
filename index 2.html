@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Primagama Taman Yasmin - Powered by Zenius</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#7016B2',
+              indigo: '#4338CA',
+              blue: '#263B9A',
+              navy: '#232E7A',
+              gold: '#FACC15',
+              goldHover: '#EAB308',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1E293B;
+      background-color: #FFFFFF;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Glow Blobs - Seamless bottom layer */
+    .page-canvas {
+      position: relative;
+      width: 100%;
+      overflow-x: clip;
+    }
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .ambient-blob {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+    }
+
+    /* Bidirectional Scroll Reveal Animation */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(36px) scale(0.95);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Active Navigation Indicator */
+    .nav-link {
+      position: relative;
+      transition: color 0.25s ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 0;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #7016B2, #263B9A);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link.active {
+      color: #7016B2;
+      font-weight: 700;
+    }
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    .mobile-nav-link.active {
+      background-color: #F3E8FF;
+      color: #7016B2;
+      font-weight: 700;
+      border-left: 4px solid #7016B2;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-900">
+
+  <!-- STICKY HEADER -->
+  <header id="main-header" class="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/70 transition-shadow duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Logo Dark/Colored (Transparent Background SVG) -->
+      <a href="#beranda" class="flex items-center gap-2.5 focus:outline-none group" aria-label="New Primagama Taman Yasmin">
+        <svg class="h-11 sm:h-12 w-auto transition-transform duration-300 group-hover:scale-[1.02]" viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Graduation Cap & Chat Shield Icon -->
+          <path d="M44 10L6 25L44 40L75 27.8V42C75 43.7 76.3 45 78 45C79.7 45 81 43.7 81 42V25.5L82 25L44 10Z" fill="#7016B2"/>
+          <path d="M24 38V68C24 71.5 26.8 74 30.3 74H35L35 88L49 74H62C65.5 74 68 71.2 68 67.7V39.5L44 49L24 38Z" fill="#263B9A"/>
+          <!-- NEW Badge -->
+          <rect x="96" y="10" width="56" height="22" rx="6" fill="#263B9A"/>
+          <text x="124" y="25.5" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" letter-spacing="1.2">NEW</text>
+          <!-- PRIMAGAMA -->
+          <text x="95" y="64" fill="#263B9A" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="31" letter-spacing="1.5">PRIMAGAMA</text>
+          <!-- Powered by zenius -->
+          <text x="96" y="88" fill="#7016B2" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="15.5">Powered by</text>
+          <text x="188" y="90" fill="#7016B2" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" letter-spacing="-0.5">zenius</text>
+          <!-- Yellow Swoosh -->
+          <path d="M242 96C256 99 275 98 286 94C274 94.5 256 94.5 242 96Z" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </a>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
+        <a href="#beranda" data-section="beranda" class="nav-link active hover:text-brand-purple">Beranda</a>
+        <a href="#tentang" data-section="tentang" class="nav-link hover:text-brand-purple">Tentang</a>
+        <a href="#program" data-section="program" class="nav-link hover:text-brand-purple">Program</a>
+        <a href="#fasilitas" data-section="fasilitas" class="nav-link hover:text-brand-purple">Fasilitas</a>
+        <a href="#prestasi" data-section="prestasi" class="nav-link hover:text-brand-purple">Prestasi</a>
+        <a href="#kontak" data-section="kontak" class="nav-link hover:text-brand-purple">Kontak</a>
+      </nav>
+
+      <!-- Desktop CTA -->
+      <div class="hidden md:flex items-center">
+        <a href="https://wa.me/6285214136574?text=Halo%20Admin%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20bertanya%20mengenai%20program%20belajar." target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-brand-purple to-brand-blue hover:opacity-95 shadow-md shadow-purple-500/20 transition-all hover:-translate-y-0.5">
+          <span>Daftar Sekarang</span>
+        </a>
+      </div>
+
+      <!-- Mobile Hamburger Button -->
+      <button id="mobile-menu-btn" type="button" aria-label="Buka Menu"
+              class="md:hidden p-2.5 rounded-xl text-slate-700 hover:bg-purple-50 hover:text-brand-purple focus:outline-none">
+        <svg id="icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-lg border-b border-slate-200 px-4 pt-2 pb-5 space-y-1.5 shadow-xl">
+      <a href="#beranda" data-section="beranda" class="mobile-nav-link active block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700">Beranda</a>
+      <a href="#tentang" data-section="tentang" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700">Tentang</a>
+      <a href="#program" data-section="program" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700">Program</a>
+      <a href="#fasilitas" data-section="fasilitas" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700">Fasilitas</a>
+      <a href="#prestasi" data-section="prestasi" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700">Prestasi</a>
+      <a href="#kontak" data-section="kontak" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700">Kontak</a>
+      <div class="pt-2">
+        <a href="https://wa.me/6285214136574?text=Halo%20Admin%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20mendaftar." target="_blank" rel="noopener noreferrer"
+           class="w-full flex justify-center items-center py-3 px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-brand-purple to-brand-blue shadow-md">
+          Daftar Sekarang via WhatsApp
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN PAGE CANVAS WITH SEAMLESS AMBIENT BACKGROUND -->
+  <main class="page-canvas">
+    <!-- Layer Paling Bawah: Cahaya Ambient Bulat Samar Kontinu -->
+    <div class="ambient-layer" aria-hidden="true">
+      <div class="ambient-blob" style="top: -80px; right: -120px; width: 640px; height: 640px; background: radial-gradient(circle, rgba(112,22,178,0.22) 0%, rgba(67,56,202,0.10) 42%, transparent 72%);"></div>
+      <div class="ambient-blob" style="top: 220px; left: -160px; width: 580px; height: 580px; background: radial-gradient(circle, rgba(38,59,154,0.18) 0%, rgba(112,22,178,0.08) 45%, transparent 72%);"></div>
+      <div class="ambient-blob" style="top: 980px; right: -140px; width: 660px; height: 660px; background: radial-gradient(circle, rgba(112,22,178,0.20) 0%, rgba(38,59,154,0.09) 45%, transparent 72%);"></div>
+      <div class="ambient-blob" style="top: 1750px; left: -120px; width: 640px; height: 640px; background: radial-gradient(circle, rgba(67,56,202,0.20) 0%, rgba(112,22,178,0.09) 45%, transparent 72%);"></div>
+      <div class="ambient-blob" style="top: 2520px; right: -120px; width: 650px; height: 650px; background: radial-gradient(circle, rgba(112,22,178,0.22) 0%, rgba(38,59,154,0.10) 45%, transparent 72%);"></div>
+      <div class="ambient-blob" style="bottom: 120px; left: -100px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(38,59,154,0.18) 0%, rgba(112,22,178,0.08) 45%, transparent 72%);"></div>
+    </div>
+
+    <!-- 1. BERANDA (HERO & PENCAPAIAN) -->
+    <section id="beranda" class="relative z-10 pt-14 pb-20 md:pt-24 md:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="w-full max-w-3xl mx-auto flex flex-col items-center text-center reveal-item">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-purple-100/90 text-brand-purple border border-purple-200/80 mb-6 shadow-sm">
+          <span>Bimbingan Belajar Era Baru • Powered by Zenius</span>
+        </span>
+
+        <h1 class="w-full text-center text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight text-slate-900">
+          <span class="block bg-gradient-to-r from-brand-purple via-brand-indigo to-brand-blue bg-clip-text text-transparent">
+            PRIMAGAMA
+          </span>
+          <span class="block bg-gradient-to-r from-brand-blue to-brand-purple bg-clip-text text-transparent mt-1">
+            TAMAN YASMIN
+          </span>
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Solusi bimbingan belajar terpercaya di Bogor yang memadukan pendampingan tatap muka interaktif dan ekosistem teknologi belajar Zenius untuk meraih prestasi akademik terbaik.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 w-full flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#program"
+             class="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-slate-900 bg-brand-gold hover:bg-brand-goldHover shadow-lg shadow-yellow-400/30 transition-all hover:-translate-y-0.5 text-center">
+            Lihat Program
+          </a>
+          <a href="https://wa.me/6285214136574?text=Halo%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20mendaftar%20program%20bimbingan%20belajar." target="_blank" rel="noopener noreferrer"
+             class="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-white bg-gradient-to-r from-brand-purple to-brand-blue hover:opacity-95 shadow-lg shadow-purple-600/25 transition-all hover:-translate-y-0.5 text-center">
+            Daftar Sekarang
+          </a>
+        </div>
+      </div>
+
+      <!-- Kolom Pencapaian Primagama -->
+      <div class="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 text-center hover:-translate-y-1 transition-transform" style="transition-delay: 60ms;">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-purple-100 text-brand-purple flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-brand-blue">1000+</div>
+          <p class="mt-1 text-xs sm:text-sm font-medium text-slate-600">Siswa Telah Dibimbing & Lolos PTN Favorit</p>
+        </div>
+
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 text-center hover:-translate-y-1 transition-transform" style="transition-delay: 140ms;">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-blue-100 text-brand-blue flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-brand-purple">SD – SMA</div>
+          <p class="mt-1 text-xs sm:text-sm font-medium text-slate-600">Jenjang Lengkap & Persiapan UTBK SNBT</p>
+        </div>
+
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 text-center hover:-translate-y-1 transition-transform" style="transition-delay: 220ms;">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-purple-100 text-brand-purple flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-brand-blue">Personal</div>
+          <p class="mt-1 text-xs sm:text-sm font-medium text-slate-600">Pendampingan Intensif & Konsultasi Jurusan</p>
+        </div>
+
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 text-center hover:-translate-y-1 transition-transform" style="transition-delay: 300ms;">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-brand-purple">Terarah</div>
+          <p class="mt-1 text-xs sm:text-sm font-medium text-slate-600">Metode Belajar Konsep Dasar Zenius</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TENTANG KAMI -->
+    <section id="tentang" class="relative z-10 py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="reveal-item bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-10 lg:p-12 border border-purple-100/80 shadow-xl shadow-slate-200/50">
+        <div class="flex flex-col md:flex-row items-center gap-8 lg:gap-12">
+          <!-- Foto Bangunan Ruko Primagama Taman Yasmin -->
+          <div class="w-full md:w-[360px] lg:w-[390px] shrink-0">
+            <div class="w-full aspect-[4/3] md:aspect-auto md:h-[460px] rounded-2xl overflow-hidden shadow-lg border border-purple-100 bg-slate-100">
+              <img src="https://res.cloudinary.com/kloa8bky/image/upload/f_auto,q_auto/IMG_5896"
+                   alt="Gedung New Primagama Taman Yasmin Bogor"
+                   class="w-full h-full object-cover object-center" />
+            </div>
+          </div>
+
+          <!-- Teks Deskripsi -->
+          <div class="w-full flex-1 text-left">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-brand-purple bg-purple-100 px-3.5 py-1 rounded-full mb-3">
+              Profil Cabang
+            </span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-blue">
+              Tentang Kami
+            </h2>
+            <div class="mt-5 space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <p>
+                <strong class="text-slate-900">New Primagama Taman Yasmin</strong> merupakan lembaga bimbingan belajar yang hadir untuk membantu siswa memahami pelajaran secara mendalam melalui pendekatan belajar yang terstruktur, personal, dan menyenangkan.
+              </p>
+              <p>
+                Dengan dukungan ekosistem pembelajaran modern <strong class="text-brand-purple">Powered by Zenius</strong>, setiap siswa dibimbing tidak hanya untuk menghafal rumus, tetapi benar-benar menguasai konsep dasar, berpikir kritis, dan siap menghadapi evaluasi akademik di sekolah maupun seleksi masuk Perguruan Tinggi Negeri (PTN).
+              </p>
+              <p>
+                Berlokasi strategis di kawasan Taman Yasmin, Bogor, kami menghadirkan ruang belajar yang nyaman, kondusif, serta tenaga pengajar berpengalaman yang siap mendampingi perjalanan meraih cita-cita setiap siswa.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROGRAM BELAJAR (SD, SMP, SMA INTERAKTIF) -->
+    <section id="program" class="relative z-10 py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      <div class="text-center reveal-item">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-brand-purple bg-purple-100 px-3.5 py-1 rounded-full mb-3">
+          Jenjang Pendidikan
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-blue">
+          Program Belajar
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+          Pilih jenjang pendidikan di bawah ini untuk melihat informasi program bimbingan belajar yang tersedia di Primagama Taman Yasmin.
+        </p>
+
+        <!-- Tombol Pilihan Jenjang -->
+        <div class="mt-8 inline-flex flex-wrap justify-center gap-3 p-2 rounded-full bg-white/90 backdrop-blur-md border border-purple-100 shadow-md">
+          <button type="button" onclick="selectProgram('sd')" id="btn-prog-sd"
+                  class="prog-tab px-7 py-2.5 rounded-full text-sm font-bold transition-all bg-gradient-to-r from-brand-purple to-brand-blue text-white shadow-md">
+            Program SD
+          </button>
+          <button type="button" onclick="selectProgram('smp')" id="btn-prog-smp"
+                  class="prog-tab px-7 py-2.5 rounded-full text-sm font-bold transition-all text-slate-600 hover:text-brand-purple">
+            Program SMP
+          </button>
+          <button type="button" onclick="selectProgram('sma')" id="btn-prog-sma"
+                  class="prog-tab px-7 py-2.5 rounded-full text-sm font-bold transition-all text-slate-600 hover:text-brand-purple">
+            Program SMA
+          </button>
+        </div>
+      </div>
+
+      <!-- Konten Dinamis Program -->
+      <div class="mt-8 reveal-item">
+        <div id="program-card" class="bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 border border-purple-100/90 shadow-xl shadow-purple-900/5 text-center transition-all duration-300">
+          <div id="program-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-purple-100 text-brand-purple mb-4">
+            Jenjang Sekolah Dasar (Kelas 1 – 6 SD)
+          </div>
+          <h3 id="program-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            Program Bimbingan Belajar SD
+          </h3>
+          <p id="program-desc" class="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Detail kurikulum dan paket kelas untuk jenjang Sekolah Dasar sedang dalam tahap pembaruan oleh tim akademik Primagama Taman Yasmin. Silakan hubungi admin cabang kami melalui WhatsApp untuk konsultasi jadwal dan rincian biaya.
+          </p>
+
+          <div class="mt-8">
+            <a id="program-wa-btn"
+               href="https://wa.me/6285214136574?text=Halo%20Admin%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20menanyakan%20info%20Program%20SD."
+               target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-brand-purple to-brand-blue hover:opacity-95 shadow-lg shadow-purple-600/25 transition-all hover:-translate-y-0.5">
+              <span>Daftar Sekarang</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FASILITAS -->
+    <section id="fasilitas" class="relative z-10 py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="text-center reveal-item">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-brand-purple bg-purple-100 px-3.5 py-1 rounded-full mb-3">
+          Kenyamanan Belajar
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-blue">
+          Fasilitas
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+          Fasilitas penunjang kegiatan belajar mengajar di New Primagama Taman Yasmin untuk mendukung fokus dan kenyamanan siswa.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Fasilitas 1 -->
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 hover:-translate-y-1 transition-all" style="transition-delay: 50ms;">
+          <div class="w-full h-40 rounded-xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/60 flex flex-col items-center justify-center text-brand-purple mb-4">
+            <svg class="w-10 h-10 mb-2 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <span class="text-xs font-semibold text-slate-500">Foto Ruang Belajar Ber-AC</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Ruang Belajar Nyaman</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Ruang kelas ber-AC dengan pencahayaan optimal dan kapasitas terbatas agar interaksi siswa dan pengajar lebih fokus.
+          </p>
+        </div>
+
+        <!-- Fasilitas 2 -->
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 hover:-translate-y-1 transition-all" style="transition-delay: 110ms;">
+          <div class="w-full h-40 rounded-xl bg-gradient-to-br from-blue-50 to-purple-50 border border-purple-100/60 flex flex-col items-center justify-center text-brand-blue mb-4">
+            <svg class="w-10 h-10 mb-2 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            <span class="text-xs font-semibold text-slate-500">Foto Area Konsultasi Akademik</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Area Konsultasi</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Ruang khusus untuk sesi tanya jawab PR, pendalaman materi tambahan, serta konsultasi pemilihan jurusan PTN.
+          </p>
+        </div>
+
+        <!-- Fasilitas 3 -->
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 hover:-translate-y-1 transition-all" style="transition-delay: 170ms;">
+          <div class="w-full h-40 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-100/60 flex flex-col items-center justify-center text-brand-purple mb-4">
+            <svg class="w-10 h-10 mb-2 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-xs font-semibold text-slate-500">Foto Ruang Diskusi Kelompok</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Ruang Diskusi</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Area diskusi kolaboratif untuk latihan soal bersama teman sebaya dan pembahasan tryout UTBK secara interaktif.
+          </p>
+        </div>
+
+        <!-- Fasilitas 4 -->
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 hover:-translate-y-1 transition-all" style="transition-delay: 230ms;">
+          <div class="w-full h-40 rounded-xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-purple-100/60 flex flex-col items-center justify-center text-brand-blue mb-4">
+            <svg class="w-10 h-10 mb-2 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="text-xs font-semibold text-slate-500">Foto Area Tunggu & Resepsionis</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Area Tunggu & Lobi</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Area tunggu yang bersih dan aman bagi siswa maupun orang tua saat mengantar dan menjemput putra-putrinya.
+          </p>
+        </div>
+
+        <!-- Fasilitas 5 -->
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 hover:-translate-y-1 transition-all" style="transition-delay: 290ms;">
+          <div class="w-full h-40 rounded-xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/60 flex flex-col items-center justify-center text-brand-purple mb-4">
+            <svg class="w-10 h-10 mb-2 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <span class="text-xs font-semibold text-slate-500">Foto Integrasi Platform Zenius</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Akses Belajar Digital Zenius</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Dukungan Wi-Fi berkecepatan tinggi serta akses ribuan video konsep belajar dan latihan soal berbasis aplikasi Zenius.
+          </p>
+        </div>
+
+        <!-- Fasilitas 6 -->
+        <div class="reveal-item bg-white/85 backdrop-blur-md rounded-2xl p-6 border border-purple-100/80 shadow-lg shadow-slate-200/50 hover:-translate-y-1 transition-all" style="transition-delay: 350ms;">
+          <div class="w-full h-40 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-purple-100/60 flex flex-col items-center justify-center text-brand-blue mb-4">
+            <svg class="w-10 h-10 mb-2 opacity-80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-xs font-semibold text-slate-500">Foto Lokasi Strategis Taman Yasmin</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Lokasi Strategis & Aman</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Terletak di pusat kawasan Taman Yasmin Bogor yang mudah dijangkau dengan area parkir kendaraan yang memadai.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PRESTASI (AUTO-SLIDE PER 2 DETIK) -->
+    <section id="prestasi" class="relative z-10 py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      <div class="text-center reveal-item">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-purple bg-purple-100 px-3.5 py-1 rounded-full mb-3">
+          <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <span>Wall of Fame</span>
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-blue">
+          Prestasi
+        </h2>
+        <p class="mt-2 text-base sm:text-lg font-semibold text-brand-purple">
+          Ikuti jejak mereka
+        </p>
+      </div>
+
+      <!-- Carousel Container -->
+      <div id="prestasi-carousel" class="mt-10 relative reveal-item">
+        <div class="overflow-hidden rounded-3xl bg-white/90 backdrop-blur-md border border-purple-100/90 shadow-xl shadow-purple-900/10">
+          <div id="prestasi-track" class="flex transition-transform duration-500 ease-out">
+            <!-- Slide 1: Zahfran Bimo Saputro -->
+            <div class="w-full shrink-0 flex flex-col md:flex-row items-stretch">
+              <div class="w-full md:w-2/5 h-72 sm:h-80 md:h-[360px] bg-slate-100 overflow-hidden">
+                <img src="https://iili.io/onSTRAF.jpg"
+                     onerror="this.onerror=null;this.src='https://freeimage.host/i/onSTRAF';"
+                     alt="Zahfran Bimo Saputro"
+                     style="object-position: 50% 25%;"
+                     class="w-full h-full object-cover" />
+              </div>
+              <div class="w-full md:w-3/5 p-6 sm:p-8 lg:p-10 flex flex-col justify-center text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 w-fit mb-4">
+                  <span>Lolos Seleksi PTN</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900">
+                  Zahfran Bimo Saputro
+                </h3>
+                <p class="mt-1.5 text-sm sm:text-base font-semibold text-slate-500">
+                  SMAS Pesat
+                </p>
+                <div class="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-100">
+                  <p class="text-xs font-bold uppercase tracking-wider text-brand-purple">Diterima di</p>
+                  <p class="mt-1 text-base sm:text-lg font-extrabold text-brand-blue">Universitas Indonesia</p>
+                  <p class="text-sm font-semibold text-slate-700">Program Studi Hubungan Masyarakat</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 2: Christy Larasatian -->
+            <div class="w-full shrink-0 flex flex-col md:flex-row items-stretch">
+              <div class="w-full md:w-2/5 h-72 sm:h-80 md:h-[360px] bg-slate-100 overflow-hidden">
+                <img src="https://iili.io/onSdRS4.jpg"
+                     onerror="this.onerror=null;this.src='https://freeimage.host/i/onSdRS4';"
+                     alt="Christy Larasatian"
+                     style="object-position: 50% 25%;"
+                     class="w-full h-full object-cover" />
+              </div>
+              <div class="w-full md:w-3/5 p-6 sm:p-8 lg:p-10 flex flex-col justify-center text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 w-fit mb-4">
+                  <span>Lolos Seleksi PTN</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900">
+                  Christy Larasatian
+                </h3>
+                <p class="mt-1.5 text-sm sm:text-base font-semibold text-slate-500">
+                  SMAN 10 Bogor
+                </p>
+                <div class="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-100">
+                  <p class="text-xs font-bold uppercase tracking-wider text-brand-purple">Diterima di</p>
+                  <p class="mt-1 text-base sm:text-lg font-extrabold text-brand-blue">Universitas Brawijaya</p>
+                  <p class="text-sm font-semibold text-slate-700">Program Studi Teknologi Informasi</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 3: Juan Farell -->
+            <div class="w-full shrink-0 flex flex-col md:flex-row items-stretch">
+              <div class="w-full md:w-2/5 h-72 sm:h-80 md:h-[360px] bg-slate-100 overflow-hidden">
+                <img src="https://iili.io/on8jHwG.jpg"
+                     onerror="this.onerror=null;this.src='https://freeimage.host/i/on8jHwG';"
+                     alt="Juan Farell"
+                     style="object-position: 50% 72%;"
+                     class="w-full h-full object-cover" />
+              </div>
+              <div class="w-full md:w-3/5 p-6 sm:p-8 lg:p-10 flex flex-col justify-center text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 w-fit mb-4">
+                  <span>Lolos Perguruan Tinggi</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900">
+                  Juan Farell
+                </h3>
+                <p class="mt-1.5 text-sm sm:text-base font-semibold text-slate-500">
+                  SMK Penerbangan
+                </p>
+                <div class="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-100">
+                  <p class="text-xs font-bold uppercase tracking-wider text-brand-purple">Diterima di</p>
+                  <p class="mt-1 text-base sm:text-lg font-extrabold text-brand-blue">Universitas Pertamina</p>
+                  <p class="text-sm font-semibold text-slate-700">Program Studi Teknik Elektro</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 4: Nabila Putri M. -->
+            <div class="w-full shrink-0 flex flex-col md:flex-row items-stretch">
+              <div class="w-full md:w-2/5 h-72 sm:h-80 md:h-[360px] bg-slate-100 overflow-hidden">
+                <img src="https://iili.io/onSpO9S.jpg"
+                     onerror="this.onerror=null;this.src='https://freeimage.host/i/onSpO9S';"
+                     alt="Nabila Putri M."
+                     style="object-position: 50% 25%;"
+                     class="w-full h-full object-cover" />
+              </div>
+              <div class="w-full md:w-3/5 p-6 sm:p-8 lg:p-10 flex flex-col justify-center text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 w-fit mb-4">
+                  <span>Lolos Seleksi PTN</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900">
+                  Nabila Putri M.
+                </h3>
+                <p class="mt-1.5 text-sm sm:text-base font-semibold text-slate-500">
+                  SMAN 10 Bogor
+                </p>
+                <div class="mt-5 p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-100">
+                  <p class="text-xs font-bold uppercase tracking-wider text-brand-purple">Diterima di</p>
+                  <p class="mt-1 text-base sm:text-lg font-extrabold text-brand-blue">UPNV Jakarta</p>
+                  <p class="text-sm font-semibold text-slate-700">Program Studi Ekonomi Syariah</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Dots -->
+        <div class="mt-6 flex items-center justify-center gap-4">
+          <button type="button" id="prev-prestasi" aria-label="Slide Sebelumnya"
+                  class="w-10 h-10 rounded-full bg-white border border-purple-200 text-brand-purple hover:bg-brand-purple hover:text-white flex items-center justify-center shadow-sm transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+
+          <div id="prestasi-dots" class="flex items-center gap-2">
+            <button type="button" data-slide="0" aria-label="Slide 1" class="prestasi-dot h-2.5 w-7 rounded-full bg-brand-purple transition-all"></button>
+            <button type="button" data-slide="1" aria-label="Slide 2" class="prestasi-dot h-2.5 w-2.5 rounded-full bg-purple-200 transition-all"></button>
+            <button type="button" data-slide="2" aria-label="Slide 3" class="prestasi-dot h-2.5 w-2.5 rounded-full bg-purple-200 transition-all"></button>
+            <button type="button" data-slide="3" aria-label="Slide 4" class="prestasi-dot h-2.5 w-2.5 rounded-full bg-purple-200 transition-all"></button>
+          </div>
+
+          <button type="button" id="next-prestasi" aria-label="Slide Berikutnya"
+                  class="w-10 h-10 rounded-full bg-white border border-purple-200 text-brand-purple hover:bg-brand-purple hover:text-white flex items-center justify-center shadow-sm transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KONTAK KAMI & LOKASI GOOGLE MAPS -->
+    <section id="kontak" class="relative z-10 py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="text-center reveal-item">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-brand-purple bg-purple-100 px-3.5 py-1 rounded-full mb-3">
+          Hubungi Kami
+        </span>
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-blue">
+          Kontak Kami
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+          Terhubung langsung dengan admin cabang New Primagama Taman Yasmin untuk informasi pendaftaran maupun konsultasi belajar.
+        </p>
+      </div>
+
+      <!-- 3 Kartu Pintasan Kontak -->
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- WhatsApp -->
+        <a href="https://wa.me/6285214136574?text=Halo%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20bertanya." target="_blank" rel="noopener noreferrer"
+           class="reveal-item group bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-purple-100 shadow-lg shadow-slate-200/50 hover:border-emerald-300 hover:-translate-y-1 transition-all flex items-start gap-4" style="transition-delay: 50ms;">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900">WhatsApp Admin</h3>
+            <p class="mt-1 text-sm font-semibold text-emerald-600">+62 852-1413-6574</p>
+            <p class="mt-1 text-xs text-slate-500">Klik untuk chat langsung & pendaftaran</p>
+          </div>
+        </a>
+
+        <!-- Instagram -->
+        <a href="https://instagram.com/tamanyasmin.primagama" target="_blank" rel="noopener noreferrer"
+           class="reveal-item group bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-purple-100 shadow-lg shadow-slate-200/50 hover:border-pink-300 hover:-translate-y-1 transition-all flex items-start gap-4" style="transition-delay: 130ms;">
+          <div class="w-12 h-12 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900">Instagram Resmi</h3>
+            <p class="mt-1 text-sm font-semibold text-pink-600 truncate">@tamanyasmin.primagama</p>
+            <p class="mt-1 text-xs text-slate-500">Info kegiatan, promo & berita terbaru</p>
+          </div>
+        </a>
+
+        <!-- Jadwal Operasional -->
+        <div class="reveal-item bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-purple-100 shadow-lg shadow-slate-200/50 flex items-start gap-4" style="transition-delay: 210ms;">
+          <div class="w-12 h-12 rounded-xl bg-purple-100 text-brand-purple flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900">Jadwal Operasional</h3>
+            <p class="mt-1 text-sm font-semibold text-brand-purple">Senin – Sabtu</p>
+            <p class="text-sm font-bold text-slate-800">10.00 – 19.00 WIB</p>
+            <p class="mt-0.5 text-xs text-slate-500">Minggu & Hari Libur Nasional Tutup</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Maps Card -->
+      <div class="mt-8 reveal-item bg-white/90 backdrop-blur-md rounded-3xl overflow-hidden border border-purple-100 shadow-xl shadow-slate-200/60">
+        <!-- Responsive Header Lokasi -->
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 text-brand-purple flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Lokasi Cabang Taman Yasmin</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Kawasan Taman Yasmin, Kec. Bogor Barat, Kota Bogor, Jawa Barat</p>
+            </div>
+          </div>
+
+          <a href="https://share.google/7g9FFsVrLGjaTEM0g" target="_blank" rel="noopener noreferrer"
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-brand-purple to-brand-blue hover:opacity-95 shadow-md transition-all shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            <span>Lihat Rute di Google Maps</span>
+          </a>
+        </div>
+
+        <!-- Interactive Map Iframe -->
+        <div class="w-full h-[280px] sm:h-[380px] bg-slate-100">
+          <iframe
+            title="Peta Lokasi New Primagama Taman Yasmin"
+            src="https://maps.google.com/maps?q=New%20Primagama%20Taman%20Yasmin%20Bogor&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            class="w-full h-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. FOOTER (STABIL TANPA FADE-OUT) -->
+  <footer id="footer" class="relative z-20 bg-brand-navy text-white pt-14 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/15">
+        <!-- Brand & Logo Terang (Putih Tanpa Background) -->
+        <div>
+          <a href="#beranda" class="inline-block focus:outline-none" aria-label="New Primagama Taman Yasmin">
+            <svg class="h-12 w-auto" viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M44 10L6 25L44 40L75 27.8V42C75 43.7 76.3 45 78 45C79.7 45 81 43.7 81 42V25.5L82 25L44 10Z" fill="#FFFFFF"/>
+              <path d="M24 38V68C24 71.5 26.8 74 30.3 74H35L35 88L49 74H62C65.5 74 68 71.2 68 67.7V39.5L44 49L24 38Z" fill="#FFFFFF"/>
+              <rect x="96" y="10" width="56" height="22" rx="6" fill="#FFFFFF"/>
+              <text x="124" y="25.5" text-anchor="middle" fill="#232E7A" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" letter-spacing="1.2">NEW</text>
+              <text x="95" y="64" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="31" letter-spacing="1.5">PRIMAGAMA</text>
+              <text x="96" y="88" fill="#E2E8F0" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="15.5">Powered by</text>
+              <text x="188" y="90" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" letter-spacing="-0.5">zenius</text>
+              <path d="M242 96C256 99 275 98 286 94C274 94.5 256 94.5 242 96Z" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </a>
+          <p class="mt-4 text-sm text-slate-300 leading-relaxed max-w-sm">
+            Bimbingan belajar modern di Bogor yang menggabungkan pendampingan tatap muka personal dan teknologi pendidikan Zenius untuk meraih prestasi akademik terbaik.
+          </p>
+        </div>
+
+        <!-- Ringkasan Navigasi Halaman -->
+        <div>
+          <h4 class="text-sm font-bold uppercase tracking-wider text-brand-gold mb-4">Navigasi Halaman</h4>
+          <ul class="grid grid-cols-2 gap-2.5 text-sm text-slate-200">
+            <li><a href="#beranda" class="hover:text-brand-gold transition-colors">Beranda</a></li>
+            <li><a href="#tentang" class="hover:text-brand-gold transition-colors">Tentang Kami</a></li>
+            <li><a href="#program" class="hover:text-brand-gold transition-colors">Program Belajar</a></li>
+            <li><a href="#fasilitas" class="hover:text-brand-gold transition-colors">Fasilitas</a></li>
+            <li><a href="#prestasi" class="hover:text-brand-gold transition-colors">Prestasi Siswa</a></li>
+            <li><a href="#kontak" class="hover:text-brand-gold transition-colors">Kontak & Lokasi</a></li>
+          </ul>
+        </div>
+
+        <!-- Kontak Cepat -->
+        <div>
+          <h4 class="text-sm font-bold uppercase tracking-wider text-brand-gold mb-4">Informasi Cabang</h4>
+          <ul class="space-y-2.5 text-sm text-slate-200">
+            <li>WhatsApp: <a href="https://wa.me/6285214136574" target="_blank" rel="noopener noreferrer" class="hover:text-brand-gold underline">+62 852-1413-6574</a></li>
+            <li>Instagram: <a href="https://instagram.com/tamanyasmin.primagama" target="_blank" rel="noopener noreferrer" class="hover:text-brand-gold underline">@tamanyasmin.primagama</a></li>
+            <li>Operasional: Senin – Sabtu (10.00 – 19.00 WIB)</li>
+            <li>Lokasi: <a href="https://share.google/7g9FFsVrLGjaTEM0g" target="_blank" rel="noopener noreferrer" class="hover:text-brand-gold underline">Taman Yasmin, Bogor</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright & Team Credit -->
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
+        <p>&copy; 2026 New Primagama Taman Yasmin. Seluruh hak cipta dilindungi.</p>
+        <p class="font-semibold text-brand-gold">Made by Monitors Inc.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT INTERACTIVITY -->
+  <script>
+    // 1. Mobile Drawer Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('icon-open');
+    const iconClose = document.getElementById('icon-close');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden', !isHidden);
+      iconOpen.classList.toggle('hidden', isHidden);
+      iconClose.classList.toggle('hidden', !isHidden);
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      });
+    });
+
+    // 2. Interactive Program Tabs (SD, SMP, SMA)
+    const programData = {
+      sd: {
+        badge: 'Jenjang Sekolah Dasar (Kelas 1 – 6 SD)',
+        title: 'Program Bimbingan Belajar SD',
+        desc: 'Detail kurikulum dan paket kelas untuk jenjang Sekolah Dasar sedang dalam tahap pembaruan oleh tim akademik Primagama Taman Yasmin. Silakan hubungi admin cabang kami melalui WhatsApp untuk konsultasi jadwal dan rincian biaya.',
+        waText: 'Halo%20Admin%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20menanyakan%20info%20Program%20SD.'
+      },
+      smp: {
+        badge: 'Jenjang Sekolah Menengah Pertama (Kelas 7 – 9 SMP)',
+        title: 'Program Bimbingan Belajar SMP',
+        desc: 'Detail kurikulum dan paket kelas untuk jenjang Sekolah Menengah Pertama sedang dalam tahap pembaruan oleh tim akademik Primagama Taman Yasmin. Hubungi admin kami via WhatsApp untuk mendapatkan informasi jadwal dan penawaran program.',
+        waText: 'Halo%20Admin%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20menanyakan%20info%20Program%20SMP.'
+      },
+      sma: {
+        badge: 'Jenjang Sekolah Menengah Atas (Kelas 10 – 12 SMA & UTBK SNBT)',
+        title: 'Program Bimbingan Belajar SMA & Persiapan PTN',
+        desc: 'Detail kurikulum dan paket intensif persiapan UTBK SNBT maupun pendampingan rapor SMA sedang dalam tahap pembaruan oleh tim akademik Primagama Taman Yasmin. Hubungi admin cabang kami melalui WhatsApp untuk konsultasi jurusan dan jadwal belajar.',
+        waText: 'Halo%20Admin%20New%20Primagama%20Taman%20Yasmin%2C%20saya%20ingin%20menanyakan%20info%20Program%20SMA%20%2F%20UTBK.'
+      }
+    };
+
+    function selectProgram(level) {
+      const data = programData[level];
+      if (!data) return;
+
+      document.querySelectorAll('.prog-tab').forEach(btn => {
+        btn.className = 'prog-tab px-7 py-2.5 rounded-full text-sm font-bold transition-all text-slate-600 hover:text-brand-purple';
+      });
+      const activeBtn = document.getElementById('btn-prog-' + level);
+      activeBtn.className = 'prog-tab px-7 py-2.5 rounded-full text-sm font-bold transition-all bg-gradient-to-r from-brand-purple to-brand-blue text-white shadow-md';
+
+      const card = document.getElementById('program-card');
+      card.style.opacity = '0.4';
+      card.style.transform = 'scale(0.98)';
+
+      setTimeout(() => {
+        document.getElementById('program-badge').textContent = data.badge;
+        document.getElementById('program-title').textContent = data.title;
+        document.getElementById('program-desc').textContent = data.desc;
+        document.getElementById('program-wa-btn').href = 'https://wa.me/6285214136574?text=' + data.waText;
+        card.style.opacity = '1';
+        card.style.transform = 'scale(1)';
+      }, 150);
+    }
+
+    // 3. Prestasi Carousel (Auto-slide every 2000ms without stuck pause)
+    const track = document.getElementById('prestasi-track');
+    const dots = document.querySelectorAll('.prestasi-dot');
+    const totalSlides = 4;
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    function goToSlide(index) {
+      currentSlide = (index + totalSlides) % totalSlides;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+      dots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.className = 'prestasi-dot h-2.5 w-7 rounded-full bg-brand-purple transition-all';
+        } else {
+          dot.className = 'prestasi-dot h-2.5 w-2.5 rounded-full bg-purple-200 transition-all';
+        }
+      });
+    }
+
+    function restartAutoSlide() {
+      if (slideTimer) clearInterval(slideTimer);
+      slideTimer = setInterval(() => {
+        goToSlide(currentSlide + 1);
+      }, 2000);
+    }
+
+    document.getElementById('prev-prestasi').addEventListener('click', () => {
+      goToSlide(currentSlide - 1);
+      restartAutoSlide();
+    });
+
+    document.getElementById('next-prestasi').addEventListener('click', () => {
+      goToSlide(currentSlide + 1);
+      restartAutoSlide();
+    });
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const idx = parseInt(dot.getAttribute('data-slide'), 10);
+        goToSlide(idx);
+        restartAutoSlide();
+      });
+    });
+
+    // Touch Swipe Support for Prestasi Carousel
+    let touchStartX = 0;
+    const carouselEl = document.getElementById('prestasi-carousel');
+    carouselEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    carouselEl.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        if (diff < 0) goToSlide(currentSlide + 1);
+        else goToSlide(currentSlide - 1);
+        restartAutoSlide();
+      }
+    }, { passive: true });
+
+    restartAutoSlide();
+
+    // 4. Bidirectional Scroll Reveal Animation (Fade-in & Fade-out)
+    const revealElements = document.querySelectorAll('.reveal-item');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        } else {
+          entry.target.classList.remove('is-visible');
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -30px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // 5. Active Scroll-Spy on Header
+    const sections = document.querySelectorAll('main section[id]');
+    const desktopLinks = document.querySelectorAll('.nav-link');
+    const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+    function updateActiveNav() {
+      const scrollPos = window.scrollY + 140;
+      let activeId = 'beranda';
+
+      sections.forEach(sec => {
+        const top = sec.offsetTop;
+        const height = sec.offsetHeight;
+        if (scrollPos >= top && scrollPos < top + height) {
+          activeId = sec.getAttribute('id');
+        }
+      });
+
+      desktopLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-section') === activeId);
+      });
+      mobileLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-section') === activeId);
+      });
+    }
+
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    updateActiveNav();
+  </script>
+</body>
+</html>
